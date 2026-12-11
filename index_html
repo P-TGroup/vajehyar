@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dictionary | دیکشنری</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Vazirmatn:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --navy: #1a2a4f;
+      --navy-light: #2c3e6b;
+      --white: #ffffff;
+      --gray: #6b7280;
+      --light-gray: #f5f7fa;
+      --border: #e2e8f0;
+    }
+
+    body {
+      font-family: 'Poppins', 'Vazirmatn', sans-serif;
+      background: var(--white);
+      color: var(--navy);
+      min-height: 100vh;
+      padding: 40px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(26, 42, 79, 0.06), transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px;
+      right: -200px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(26, 42, 79, 0.06), transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--gray);
+      font-weight: 300;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search box */
+    .search-box {
+      display: flex;
+      gap: 10px;
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 6px 6px 6px 20px;
+      box-shadow: 0 10px 30px rgba(26, 42, 79, 0.06);
+      transition: all 0.3s ease;
+      margin-bottom: 30px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 10px 40px rgba(26, 42, 79, 0.15);
+    }
+
+    #searchInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--navy);
+      background: transparent;
+    }
+
+    #searchInput::placeholder {
+      color: var(--gray);
+      opacity: 0.7;
+    }
+
+    #searchBtn {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: var(--white);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 12px rgba(26, 42, 79, 0.25);
+    }
+
+    #searchBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 42, 79, 0.35);
+    }
+
+    #searchBtn:active {
+      transform: translateY(0);
+    }
+
+    #searchBtn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Result */
+    .result {
+      animation: fadeIn 0.5s ease;
+    }
+
+    .word-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      border-radius: 24px;
+      padding: 28px;
+      color: var(--white);
+      margin-bottom: 20px;
+      box-shadow: 0 15px 40px rgba(26, 42, 79, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .word-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08), transparent 70%);
+      border-radius: 50%;
+    }
+
+    .word-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: relative;
+    }
+
+    .word-title {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .phonetic {
+      font-size: 16px;
+      opacity: 0.85;
+      margin-top: 6px;
+      font-weight: 300;
+    }
+
+    .audio-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    /* Meanings */
+    .meaning {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(26, 42, 79, 0.04);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .meaning:hover {
+      box-shadow: 0 8px 25px rgba(26, 42, 79, 0.08);
+    }
+
+    .pos-badge {
+      display: inline-block;
+      background: rgba(26, 42, 79, 0.08);
+      color: var(--navy);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .definition {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--navy);
+      margin-bottom: 12px;
+      padding-left: 16px;
+      border-left: 3px solid var(--navy-light);
+    }
+
+    .example {
+      font-size: 14px;
+      color: var(--gray);
+      font-style: italic;
+      line-height: 1.6;
+      padding-left: 16px;
+      margin-bottom: 12px;
+    }
+
+    .synonyms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .synonym-tag {
+      background: rgba(26, 42, 79, 0.06);
+      color: var(--navy);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .synonym-tag:hover {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    /* Loading & Error */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--gray);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .empty-hint {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--gray);
+    }
+
+    .empty-hint .icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-hint p {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 500px) {
+      .header h1 { font-size: 26px; }
+      .word-title { font-size: 26px; }
+      .search-box { padding: 5px 5px 5px 16px; }
+      #searchBtn { padding: 12px 20px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>📖 Dictionary</h1>
+      <p>Type an English word and press Enter</p>
+    </div>
+
+    <div class="search-box">
+      <input 
+        type="text" 
+        id="searchInput" 
+        placeholder="Search any English word..." 
+        autocomplete="off"
+      >
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="resultArea">
+      <div class="empty-hint">
+        <div class="icon">🔍</div>
+        <p>Try searching: <b>serendipity</b>, <b>eloquent</b>, <b>resilience</b></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById("searchInput");
+    const btn = document.getElementById("searchBtn");
+    const resultArea = document.getElementById("resultArea");
+
+    // Enter key
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") search();
+    });
+    btn.addEventListener("click", search);
+
+    async function search() {
+      const word = input.value.trim();
+      if (!word) return;
+
+      // Loading
+      resultArea.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          Looking up "<b>${escapeHtml(word)}</b>"...
+        </div>
+      `;
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        
+        if (!res.ok) {
+          throw new Error("not_found");
+        }
+
+        const data = await res.json();
+        renderWord(data[0]);
+
+      } catch (err) {
+        if (err.message === "not_found") {
+          resultArea.innerHTML = `
+            <div class="error">
+              ❌ Word "<b>${escapeHtml(word)}</b>" not found. Check the spelling and try again.
+            </div>
+          `;
+        } else {
+          resultArea.innerHTML = `
+            <div class="error">
+              ⚠️ Connection error. Please check your internet or try with a VPN.
+            </div>
+          `;
+        }
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderWord(data) {
+      const word = data.word;
+      const phonetic = data.phonetic || (data.phonetics.find(p => p.text)?.text) || "";
+      const audio = data.phonetics.find(p => p.audio)?.audio || "";
+
+      let html = `
+        <div class="result">
+          <div class="word-header">
+            <div class="word-top">
+              <div>
+                <div class="word-title">${escapeHtml(word)}</div>
+                ${phonetic ? `<div class="phonetic">${escapeHtml(phonetic)}</div>` : ""}
+              </div>
+              ${audio ? `<button class="audio-btn" onclick="playAudio('${audio}')">🔊</button>` : ""}
+            </div>
+          </div>
+      `;
+
+      data.meanings.forEach(meaning => {
+        html += `
+          <div class="meaning">
+            <span class="pos-badge">${escapeHtml(meaning.partOfSpeech)}</span>
+        `;
+
+        meaning.definitions.slice(0, 4).forEach(def => {
+          html += `<div class="definition">${escapeHtml(def.definition)}</div>`;
+          if (def.example) {
+            html += `<div class="example">"${escapeHtml(def.example)}"</div>`;
+          }
+        });
+
+        if (meaning.synonyms && meaning.synonyms.length > 0) {
+          html += `<div class="synonyms">`;
+          meaning.synonyms.slice(0, 8).forEach(syn => {
+            html += `<span class="synonym-tag" onclick="searchWord('${escapeHtml(syn)}')">${escapeHtml(syn)}</span>`;
+          });
+          html += `</div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      html += `</div>`;
+      resultArea.innerHTML = html;
+    }
+
+    function playAudio(url) {
+      const audio = new Audio(url);
+      audio.play();
+    }
+
+    function searchWord(word) {
+      input.value = word;
+      search();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+
+</body>
+</html>
